@@ -1,12 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter } from 'next/font/google';
 import './globals.css';
-
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   title: 'UniSave — Everything you want to save. In one place.',
@@ -44,7 +37,7 @@ export const metadata: Metadata = {
       'Paste a supported media link and access available audio or video download options in seconds.',
   },
   icons: {
-    icon: '/favicon.ico',
+    icon: '/icon.svg',
   },
 };
 
@@ -62,12 +55,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} dark scroll-smooth`}>
+    <html lang="en" className="dark scroll-smooth">
       <head>
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
       </head>
-      <body className="bg-[#0B0C10] text-[#F5F5F7] min-h-screen antialiased selection:bg-[#7775FF]/30 selection:text-white">
+      <body className="bg-[#0B0C10] text-[#F5F5F7] min-h-screen antialiased selection:bg-[#7775FF]/30 selection:text-white font-sans">
         {children}
       </body>
     </html>
