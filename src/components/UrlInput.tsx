@@ -16,11 +16,7 @@ import { detectPlatform } from '@/lib/platformDetector';
 import { UrlValidationResult } from '@/lib/types';
 import { MediaPreviewCard } from './MediaPreviewCard';
 
-interface UrlInputProps {
-  onPlatformSelect?: (url: string) => void;
-}
-
-export const UrlInput: React.FC<UrlInputProps> = () => {
+export const UrlInput: React.FC = () => {
   const [url, setUrl] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [validationResult, setValidationResult] = useState<UrlValidationResult>({ status: 'idle' });
@@ -60,7 +56,7 @@ export const UrlInput: React.FC<UrlInputProps> = () => {
       } else {
         setPasteError('Clipboard API is not supported in this browser environment. Please paste manually (Ctrl+V or Cmd+V).');
       }
-    } catch (err: any) {
+    } catch {
       setPasteError(
         'Clipboard access was denied by your browser. Please allow clipboard permissions or paste directly into the box.'
       );
@@ -82,7 +78,7 @@ export const UrlInput: React.FC<UrlInputProps> = () => {
     setIsLoading(true);
     setValidationResult({ status: 'loading' });
 
-    // Simulate standard frontend URL parsing / network resolution time (600ms)
+    // Simulate standard frontend URL parsing / network resolution time (550ms)
     setTimeout(() => {
       const res = detectPlatform(url);
       setValidationResult(res);
@@ -149,7 +145,7 @@ export const UrlInput: React.FC<UrlInputProps> = () => {
                 <button
                   type="button"
                   onClick={handleClear}
-                  className="touch-target p-1.5 rounded-md text-[#9295A5] hover:text-[#F5F5F7] hover:bg-[#1C1F29] transition-colors focus:outline-none"
+                  className="touch-target p-1.5 rounded-md text-[#9295A5] hover:text-[#F5F5F7] hover:bg-[#1C1F29] transition-colors focus:outline-none focus:ring-1 focus:ring-[#7775FF]"
                   aria-label="Clear input"
                   title="Clear input"
                 >
@@ -184,7 +180,7 @@ export const UrlInput: React.FC<UrlInputProps> = () => {
             <button
               type="submit"
               disabled={isLoading}
-              className="touch-target h-12 sm:h-12 px-6 rounded-xl bg-[#7775FF] hover:bg-[#6763F0] active:scale-[0.98] text-white font-medium text-sm sm:text-base transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-[#7775FF]/20 disabled:opacity-60 disabled:cursor-not-allowed shrink-0"
+              className="touch-target h-12 sm:h-12 px-6 rounded-xl bg-[#7775FF] hover:bg-[#6763F0] active:scale-[0.98] text-white font-medium text-sm sm:text-base transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-[#7775FF]/20 disabled:opacity-60 disabled:cursor-not-allowed shrink-0 focus:outline-none focus:ring-2 focus:ring-[#7775FF]/50"
               aria-label="Get Media options"
             >
               {isLoading ? (

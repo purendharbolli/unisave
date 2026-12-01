@@ -1,16 +1,14 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Film,
   Music,
   CheckCircle2,
   Clock,
   Sparkles,
-  ExternalLink,
   Info,
   Download,
-  AlertCircle,
   X,
 } from 'lucide-react';
 import { SimulatedMediaPreview, MediaFormatOption } from '@/lib/types';
@@ -23,6 +21,21 @@ interface MediaPreviewCardProps {
 export const MediaPreviewCard: React.FC<MediaPreviewCardProps> = ({ preview, onClear }) => {
   const [activeTab, setActiveTab] = useState<'all' | 'video' | 'audio'>('all');
   const [clickedFormat, setClickedFormat] = useState<MediaFormatOption | null>(null);
+
+  // Escape key handler to close the format preview modal
+  useEffect(() => {
+    if (!clickedFormat) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setClickedFormat(null);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [clickedFormat]);
 
   const filteredFormats = preview.formats.filter((f) => {
     if (activeTab === 'all') return true;
@@ -55,7 +68,7 @@ export const MediaPreviewCard: React.FC<MediaPreviewCardProps> = ({ preview, onC
         <button
           type="button"
           onClick={onClear}
-          className="text-xs text-[#9295A5] hover:text-[#F5F5F7] px-2.5 py-1 rounded-md hover:bg-[#1C1F29] transition-colors flex items-center gap-1"
+          className="text-xs text-[#9295A5] hover:text-[#F5F5F7] px-2.5 py-1 rounded-md hover:bg-[#1C1F29] transition-colors flex items-center gap-1 focus:outline-none focus:ring-1 focus:ring-[#7775FF]"
           aria-label="Dismiss preview"
         >
           <X className="w-3.5 h-3.5" />
@@ -186,7 +199,7 @@ export const MediaPreviewCard: React.FC<MediaPreviewCardProps> = ({ preview, onC
               <button
                 type="button"
                 onClick={() => setClickedFormat(format)}
-                className="touch-target px-4 py-2 rounded-lg bg-[#1C1F29] hover:bg-[#7775FF] text-[#F5F5F7] hover:text-white text-xs font-medium transition-all flex items-center justify-center gap-1.5 border border-white/5 hover:border-transparent active:scale-[0.98]"
+                className="touch-target px-4 py-2 rounded-lg bg-[#1C1F29] hover:bg-[#7775FF] text-[#F5F5F7] hover:text-white text-xs font-medium transition-all flex items-center justify-center gap-1.5 border border-white/5 hover:border-transparent active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#7775FF]/50"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download</span>
@@ -198,13 +211,21 @@ export const MediaPreviewCard: React.FC<MediaPreviewCardProps> = ({ preview, onC
 
       {/* Phase 2 Notification dialog when a format is clicked */}
       {clickedFormat && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#14161D] border border-[#1C1F29] rounded-2xl p-6 max-w-md w-full shadow-2xl relative animate-fade-in">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setClickedFormat(null);
+          }}
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="format-dialog-title"
+        >
+          <div className="bg-[#14161D] border border-[#1C1F29] rounded-2xl p-6 max-w-md w-full shadow-2xl relative">
             <div className="w-12 h-12 rounded-xl bg-[#7775FF]/15 border border-[#7775FF]/30 text-[#A78BFA] flex items-center justify-center mb-4">
               <Sparkles className="w-6 h-6" />
             </div>
 
-            <h4 className="text-lg font-bold text-[#F5F5F7] mb-2">
+            <h4 id="format-dialog-title" className="text-lg font-bold text-[#F5F5F7] mb-2">
               Phase 1 Interface Ready
             </h4>
 
@@ -226,7 +247,7 @@ export const MediaPreviewCard: React.FC<MediaPreviewCardProps> = ({ preview, onC
               <button
                 type="button"
                 onClick={() => setClickedFormat(null)}
-                className="touch-target w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#7775FF] hover:bg-[#6763F0] text-white text-sm font-medium transition-colors"
+                className="touch-target w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#7775FF] hover:bg-[#6763F0] text-white text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-[#7775FF]/50"
               >
                 Understood
               </button>

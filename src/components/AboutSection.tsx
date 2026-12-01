@@ -1,11 +1,11 @@
 'use client';
 
 import React from 'react';
-import { Sparkles, Terminal, Shield, Cpu, CheckCircle2 } from 'lucide-react';
+import { Cpu, CheckCircle2 } from 'lucide-react';
 
 export const AboutSection: React.FC = () => {
   return (
-    <section id="about" className="py-16 sm:py-24 border-t border-[#1C1F29]/60 bg-[#0B0C10] relative">
+    <section id="about" className="scroll-mt-20 sm:scroll-mt-24 py-16 sm:py-24 border-t border-[#1C1F29]/60 bg-[#0B0C10] relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           {/* Left Description */}

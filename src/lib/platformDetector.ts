@@ -1,4 +1,4 @@
-import { PlatformId, PlatformInfo, SimulatedMediaPreview, UrlValidationResult } from './types';
+import { PlatformId, PlatformInfo, SimulatedMediaPreview, UrlValidationResult, MediaFormatOption } from './types';
 
 export const SUPPORTED_PLATFORMS: PlatformInfo[] = [
   {
@@ -85,6 +85,13 @@ export const SUPPORTED_PLATFORMS: PlatformInfo[] = [
 
 const DIRECT_EXTENSIONS = ['.mp4', '.mp3', '.webm', '.m4a', '.mov', '.wav', '.ogg', '.mkv'];
 
+type SupportedMediaExtension = MediaFormatOption['extension'];
+const SUPPORTED_EXTENSIONS_LIST: readonly SupportedMediaExtension[] = ['mp4', 'mp3', 'webm', 'm4a'];
+
+function isSupportedMediaExtension(ext: string): ext is SupportedMediaExtension {
+  return (SUPPORTED_EXTENSIONS_LIST as readonly string[]).includes(ext);
+}
+
 export function detectPlatform(inputUrl: string): UrlValidationResult {
   const trimmed = inputUrl.trim();
   if (!trimmed) {
@@ -118,8 +125,14 @@ export function detectPlatform(inputUrl: string): UrlValidationResult {
   const isDirectFile = DIRECT_EXTENSIONS.some((ext) => pathname.endsWith(ext));
   if (isDirectFile) {
     const directPlatform = SUPPORTED_PLATFORMS.find((p) => p.id === 'direct')!;
-    const ext = pathname.split('.').pop() || 'mp4';
-    const isAudio = ['mp3', 'wav', 'ogg', 'm4a'].includes(ext);
+    const rawExt = pathname.split('.').pop() || 'mp4';
+    const isAudio = ['mp3', 'wav', 'ogg', 'm4a'].includes(rawExt);
+
+    const targetExt: SupportedMediaExtension = isSupportedMediaExtension(rawExt)
+      ? rawExt
+      : isAudio
+      ? 'mp3'
+      : 'mp4';
 
     return {
       status: 'valid',
@@ -138,9 +151,9 @@ export function detectPlatform(inputUrl: string): UrlValidationResult {
           ? [
               {
                 id: 'direct-audio',
-                label: `Original Audio (${ext.toUpperCase()})`,
+                label: `Original Audio (${rawExt.toUpperCase()})`,
                 quality: 'Source Bitrate',
-                extension: ext as any,
+                extension: targetExt,
                 type: 'audio',
                 estimatedSize: 'Variable Size',
                 bitrateOrResolution: 'Original Stream',
@@ -149,9 +162,9 @@ export function detectPlatform(inputUrl: string): UrlValidationResult {
           : [
               {
                 id: 'direct-video',
-                label: `Original Video (${ext.toUpperCase()})`,
+                label: `Original Video (${rawExt.toUpperCase()})`,
                 quality: 'Source Quality',
-                extension: ext as any,
+                extension: targetExt,
                 type: 'video',
                 estimatedSize: 'Variable Size',
                 bitrateOrResolution: 'Source File',
@@ -264,13 +277,13 @@ function generateDemoPreview(platform: PlatformInfo, url: string): SimulatedMedi
 
   const meta = titlesByPlatform[platform.id] || titlesByPlatform.unknown;
 
-  const defaultVideoFormats = [
+  const defaultVideoFormats: MediaFormatOption[] = [
     {
       id: 'video-1080p',
       label: 'Full HD 1080p',
       quality: '1080p (1920x1080)',
-      extension: 'mp4' as const,
-      type: 'video' as const,
+      extension: 'mp4',
+      type: 'video',
       estimatedSize: '48.5 MB',
       bitrateOrResolution: '1080p @ 60fps',
     },
@@ -278,8 +291,8 @@ function generateDemoPreview(platform: PlatformInfo, url: string): SimulatedMedi
       id: 'video-720p',
       label: 'Standard HD 720p',
       quality: '720p (1280x720)',
-      extension: 'mp4' as const,
-      type: 'video' as const,
+      extension: 'mp4',
+      type: 'video',
       estimatedSize: '24.2 MB',
       bitrateOrResolution: '720p @ 30fps',
     },
@@ -287,8 +300,8 @@ function generateDemoPreview(platform: PlatformInfo, url: string): SimulatedMedi
       id: 'video-480p',
       label: 'Compact 480p',
       quality: '480p (854x480)',
-      extension: 'mp4' as const,
-      type: 'video' as const,
+      extension: 'mp4',
+      type: 'video',
       estimatedSize: '11.8 MB',
       bitrateOrResolution: '480p SD',
     },
@@ -296,8 +309,8 @@ function generateDemoPreview(platform: PlatformInfo, url: string): SimulatedMedi
       id: 'audio-320',
       label: 'High Quality Audio (MP3)',
       quality: '320 kbps (HQ)',
-      extension: 'mp3' as const,
-      type: 'audio' as const,
+      extension: 'mp3',
+      type: 'audio',
       estimatedSize: '9.8 MB',
       bitrateOrResolution: '320 kbps Stereo',
     },
@@ -305,20 +318,20 @@ function generateDemoPreview(platform: PlatformInfo, url: string): SimulatedMedi
       id: 'audio-128',
       label: 'Standard Audio (MP3)',
       quality: '128 kbps',
-      extension: 'mp3' as const,
-      type: 'audio' as const,
+      extension: 'mp3',
+      type: 'audio',
       estimatedSize: '4.1 MB',
       bitrateOrResolution: '128 kbps Stereo',
     },
   ];
 
-  const soundcloudFormats = [
+  const soundcloudFormats: MediaFormatOption[] = [
     {
       id: 'audio-320',
       label: 'Lossless / Studio HQ (MP3)',
       quality: '320 kbps Stereo',
-      extension: 'mp3' as const,
-      type: 'audio' as const,
+      extension: 'mp3',
+      type: 'audio',
       estimatedSize: '15.4 MB',
       bitrateOrResolution: '320 kbps',
     },
@@ -326,8 +339,8 @@ function generateDemoPreview(platform: PlatformInfo, url: string): SimulatedMedi
       id: 'audio-128',
       label: 'Standard Quality (MP3)',
       quality: '128 kbps Stereo',
-      extension: 'mp3' as const,
-      type: 'audio' as const,
+      extension: 'mp3',
+      type: 'audio',
       estimatedSize: '6.2 MB',
       bitrateOrResolution: '128 kbps',
     },
@@ -335,8 +348,8 @@ function generateDemoPreview(platform: PlatformInfo, url: string): SimulatedMedi
       id: 'audio-m4a',
       label: 'AAC Format (M4A)',
       quality: '256 kbps AAC',
-      extension: 'm4a' as const,
-      type: 'audio' as const,
+      extension: 'm4a',
+      type: 'audio',
       estimatedSize: '11.0 MB',
       bitrateOrResolution: '256 kbps',
     },

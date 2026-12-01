@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { X, Shield, FileText, Info, Check } from 'lucide-react';
 
 interface PolicyModalProps {
@@ -9,15 +9,98 @@ interface PolicyModalProps {
 }
 
 export const PolicyModal: React.FC<PolicyModalProps> = ({ type, onClose }) => {
+  const modalRef = useRef<HTMLDivElement>(null);
+  const prevActiveElementRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  // Focus trapping, Escape key dismissal, and restoring focus
+  useEffect(() => {
+    if (!type) return;
+
+    // Remember element that had focus before opening
+    prevActiveElementRef.current = document.activeElement as HTMLElement | null;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Escape key closes modal
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+
+      // Trap Tab navigation inside modal
+      if (e.key === 'Tab' && modalRef.current) {
+        const focusableElements = modalRef.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+
+        if (focusableElements.length === 0) return;
+
+        const firstElement = focusableElements[0];
+        const lastElement = focusableElements[focusableElements.length - 1];
+        const active = document.activeElement;
+
+        if (e.shiftKey) {
+          if (active === firstElement || !modalRef.current.contains(active)) {
+            e.preventDefault();
+            lastElement.focus();
+          }
+        } else {
+          if (active === lastElement || !modalRef.current.contains(active)) {
+            e.preventDefault();
+            firstElement.focus();
+          }
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+
+    // Initial focus on the close button or first focusable element
+    const initialTimer = setTimeout(() => {
+      if (modalRef.current) {
+        const closeBtn = modalRef.current.querySelector<HTMLElement>('button[aria-label="Close dialog"]');
+        if (closeBtn) {
+          closeBtn.focus();
+        } else {
+          modalRef.current.focus();
+        }
+      }
+    }, 50);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      clearTimeout(initialTimer);
+      // Restore focus to triggering element
+      if (prevActiveElementRef.current) {
+        prevActiveElementRef.current.focus();
+      }
+    };
+  }, [type]);
+
   if (!type) return null;
+
+  // Backdrop click dismisses modal; clicking inside dialog card does not
+  const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.target === e.currentTarget) {
+      onClose();
+    }
+  };
 
   return (
     <div
+      onClick={handleBackdropClick}
       className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto animate-fade-in"
       role="dialog"
       aria-modal="true"
+      aria-labelledby="policy-modal-title"
     >
-      <div className="bg-[#14161D] border border-[#1C1F29] rounded-2xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative my-8 max-h-[85vh] flex flex-col">
+      <div
+        ref={modalRef}
+        tabIndex={-1}
+        className="bg-[#14161D] border border-[#1C1F29] rounded-2xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative my-8 max-h-[85vh] flex flex-col focus:outline-none"
+      >
         {/* Header */}
         <div className="flex items-center justify-between pb-5 border-b border-[#1C1F29] shrink-0">
           <div className="flex items-center gap-3">
@@ -27,7 +110,7 @@ export const PolicyModal: React.FC<PolicyModalProps> = ({ type, onClose }) => {
               {type === 'about' && <Info className="w-5 h-5" />}
             </div>
             <div>
-              <h3 className="text-lg sm:text-xl font-bold text-[#F5F5F7]">
+              <h3 id="policy-modal-title" className="text-lg sm:text-xl font-bold text-[#F5F5F7]">
                 {type === 'privacy' && 'Privacy Policy'}
                 {type === 'terms' && 'Terms of Use'}
                 {type === 'about' && 'About UniSave'}
@@ -39,7 +122,7 @@ export const PolicyModal: React.FC<PolicyModalProps> = ({ type, onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="touch-target p-2 rounded-lg text-[#9295A5] hover:text-[#F5F5F7] hover:bg-[#1C1F29] transition-colors"
+            className="touch-target p-2 rounded-lg text-[#9295A5] hover:text-[#F5F5F7] hover:bg-[#1C1F29] transition-colors focus:outline-none focus:ring-2 focus:ring-[#7775FF]/50"
             aria-label="Close dialog"
           >
             <X className="w-5 h-5" />
@@ -114,7 +197,7 @@ export const PolicyModal: React.FC<PolicyModalProps> = ({ type, onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="touch-target px-5 py-2.5 rounded-xl bg-[#1C1F29] hover:bg-[#7775FF] text-white text-xs font-medium transition-colors"
+            className="touch-target px-5 py-2.5 rounded-xl bg-[#1C1F29] hover:bg-[#7775FF] text-white text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-[#7775FF]/50"
           >
             Close Window
           </button>

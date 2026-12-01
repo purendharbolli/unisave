@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { ArrowDownToLine, Menu, X, Shield, Sparkles } from 'lucide-react';
+import { ArrowDownToLine, Menu, X } from 'lucide-react';
 
 interface NavbarProps {
   onOpenPolicy: (type: 'privacy' | 'terms' | 'about') => void;
@@ -18,6 +18,27 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenPolicy }) => {
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  // Prevent background scrolling when mobile menu drawer is open
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const mediaQuery = window.matchMedia('(min-width: 768px)');
+    const handleViewportChange = (e: MediaQueryListEvent) => {
+      if (e.matches) {
+        setMobileMenuOpen(false);
+      }
+    };
+    mediaQuery.addEventListener('change', handleViewportChange);
+
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      mediaQuery.removeEventListener('change', handleViewportChange);
+    };
+  }, [mobileMenuOpen]);
 
   const closeMobile = () => setMobileMenuOpen(false);
 
@@ -146,8 +167,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenPolicy }) => {
               type="button"
               onClick={() => {
                 closeMobile();
-                onOpenPolicy('privacy')}
-              }
+                onOpenPolicy('privacy');
+              }}
               className="touch-target flex items-center text-left px-4 py-3 rounded-xl text-base font-medium text-[#9295A5] hover:text-[#F5F5F7] hover:bg-[#14161D] active:bg-[#1C1F29] transition-colors"
             >
               Privacy Policy

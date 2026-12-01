@@ -57,7 +57,7 @@ export const Features: React.FC = () => {
   ];
 
   return (
-    <section id="features" className="py-16 sm:py-24 border-t border-[#1C1F29]/60 relative">
+    <section id="features" className="scroll-mt-20 sm:scroll-mt-24 py-16 sm:py-24 border-t border-[#1C1F29]/60 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto space-y-3 mb-12 sm:mb-16">

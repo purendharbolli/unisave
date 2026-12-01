@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ArrowDownToLine, Heart, Github } from 'lucide-react';
+import { ArrowDownToLine } from 'lucide-react';
 
 interface FooterProps {
   onOpenPolicy: (type: 'privacy' | 'terms' | 'about') => void;
@@ -16,7 +16,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenPolicy }) => {
         <div className="flex flex-col md:flex-row items-center justify-between gap-8 pb-10 border-b border-[#1C1F29]/60">
           {/* Logo and Tagline */}
           <div className="flex flex-col items-center md:items-start space-y-2 text-center md:text-left">
-            <a href="#" className="flex items-center gap-2.5 group focus:outline-none">
+            <a href="#" className="flex items-center gap-2.5 group focus:outline-none" aria-label="UniSave Home">
               <div className="w-8 h-8 rounded-lg bg-[#14161D] border border-[#1C1F29] flex items-center justify-center text-[#7775FF] transition-all group-hover:border-[#7775FF]/60 group-hover:bg-[#1C1F29]">
                 <ArrowDownToLine className="w-4 h-4 stroke-[2.2]" />
               </div>
@@ -30,7 +30,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenPolicy }) => {
           </div>
 
           {/* Links Grid */}
-          <nav className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-xs font-medium text-[#9295A5]">
+          <nav className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-xs font-medium text-[#9295A5]" aria-label="Footer Navigation">
             <a href="#" className="hover:text-[#F5F5F7] transition-colors">
               Home
             </a>
@@ -43,21 +43,21 @@ export const Footer: React.FC<FooterProps> = ({ onOpenPolicy }) => {
             <button
               type="button"
               onClick={() => onOpenPolicy('about')}
-              className="hover:text-[#F5F5F7] transition-colors"
+              className="hover:text-[#F5F5F7] transition-colors focus:outline-none focus:underline"
             >
               About
             </button>
             <button
               type="button"
               onClick={() => onOpenPolicy('privacy')}
-              className="hover:text-[#F5F5F7] transition-colors"
+              className="hover:text-[#F5F5F7] transition-colors focus:outline-none focus:underline"
             >
               Privacy Policy
             </button>
             <button
               type="button"
               onClick={() => onOpenPolicy('terms')}
-              className="hover:text-[#F5F5F7] transition-colors"
+              className="hover:text-[#F5F5F7] transition-colors focus:outline-none focus:underline"
             >
               Terms of Use
             </button>
