@@ -69,7 +69,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenPolicy }) => {
           <p>© {currentYear} UniSave. All rights reserved. For personal archiving & fair use only.</p>
           <div className="flex items-center gap-2 text-[11px]">
             <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <span>Phase 1 Frontend • Target: main branch</span>
+            <span>Direct Public Media • No Permanent Storage</span>
           </div>
         </div>
       </div>

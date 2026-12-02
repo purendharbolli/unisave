@@ -47,13 +47,80 @@ const DOWNLOAD_SECURITY_HEADERS: Record<string, string> = {
   'referrer-policy': 'no-referrer',
 };
 
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function shouldRenderHtmlDownloadError(req: Request): boolean {
+  const accept = req.headers.get('accept')?.toLowerCase() ?? '';
+  if (!accept.includes('text/html')) {
+    return false;
+  }
+  const jsonIndex = accept.indexOf('application/json');
+  const htmlIndex = accept.indexOf('text/html');
+  return jsonIndex === -1 || htmlIndex < jsonIndex;
+}
+
 function buildDownloadErrorResponse(
   requestId: string,
   code: Parameters<typeof buildErrorResponse>[1],
   message: string,
   status: number,
-  extraHeaders: Record<string, string> = {}
+  extraHeaders: Record<string, string> = {},
+  req?: Request
 ): Response {
+  if (req && shouldRenderHtmlDownloadError(req)) {
+    const safeCode = escapeHtml(code);
+    const safeMessage = escapeHtml(message);
+    const safeRequestId = escapeHtml(requestId);
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Download Unavailable — UniSave</title>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0B0C10; color: #F5F5F7; display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 24px; }
+    .card { max-width: 480px; width: 100%; background: #14161D; border: 1px solid #1C1F29; border-radius: 16px; padding: 28px; box-sizing: border-box; }
+    .badge { display: inline-block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #FCA5A5; background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.3); padding: 4px 10px; border-radius: 999px; margin-bottom: 14px; }
+    h1 { font-size: 20px; margin: 0 0 10px; }
+    p { font-size: 14px; line-height: 1.55; color: #9295A5; margin: 0 0 18px; }
+    .meta { font-family: ui-monospace, monospace; font-size: 11px; color: #9295A5; background: #0B0C10; border: 1px solid #1C1F29; border-radius: 10px; padding: 10px 12px; margin-bottom: 20px; word-break: break-all; }
+    a { display: inline-block; background: #7775FF; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 16px; border-radius: 10px; }
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <span class="badge">${safeCode}</span>
+    <h1>Unable to deliver media file</h1>
+    <p>${safeMessage}</p>
+    <div class="meta">Request ID: ${safeRequestId}</div>
+    <a href="/">Return to UniSave</a>
+  </main>
+</body>
+</html>`;
+
+    return new Response(html, {
+      status,
+      headers: {
+        'content-type': 'text/html; charset=utf-8',
+        'cache-control': 'no-store',
+        'x-content-type-options': 'nosniff',
+        'content-security-policy':
+          "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
+        'x-request-id': requestId,
+        ...DOWNLOAD_SECURITY_HEADERS,
+        ...extraHeaders,
+      },
+    });
+  }
+
   return buildErrorResponse(requestId, code, message, status, {
     ...DOWNLOAD_SECURITY_HEADERS,
     ...extraHeaders,
@@ -350,7 +417,8 @@ export async function handleDownloadRequest(
         {
           ...rateHeaders,
           'retry-after': String(retryAfterSec),
-        }
+        },
+        req
       );
     }
 
@@ -362,7 +430,8 @@ export async function handleDownloadRequest(
         'VALIDATION_ERROR',
         'A valid download ticket token is required.',
         400,
-        rateHeaders
+        rateHeaders,
+        req
       );
     }
 
@@ -372,7 +441,8 @@ export async function handleDownloadRequest(
         'UPSTREAM_TIMEOUT',
         'Download request was cancelled.',
         408,
-        rateHeaders
+        rateHeaders,
+        req
       );
     }
 
@@ -383,7 +453,8 @@ export async function handleDownloadRequest(
         'NOT_FOUND',
         'Download ticket is invalid, expired, or has already been used.',
         404,
-        rateHeaders
+        rateHeaders,
+        req
       );
     }
     if (consumed.status === 'client_mismatch') {
@@ -392,7 +463,8 @@ export async function handleDownloadRequest(
         'BLOCKED_TARGET',
         'Download ticket does not match client identity.',
         403,
-        rateHeaders
+        rateHeaders,
+        req
       );
     }
 
@@ -407,7 +479,8 @@ export async function handleDownloadRequest(
         'PLATFORM_RESTRICTED',
         'Download source is not permitted.',
         403,
-        rateHeaders
+        rateHeaders,
+        req
       );
     }
 
@@ -425,7 +498,8 @@ export async function handleDownloadRequest(
         {
           ...rateHeaders,
           'retry-after': String(retryAfterSec),
-        }
+        },
+        req
       );
     }
 
@@ -535,7 +609,14 @@ export async function handleDownloadRequest(
     }
   } catch (err) {
     if (err instanceof SecurityValidationError) {
-      return buildDownloadErrorResponse(requestId, err.code, err.message, err.statusCode, rateHeaders);
+      return buildDownloadErrorResponse(
+        requestId,
+        err.code,
+        err.message,
+        err.statusCode,
+        rateHeaders,
+        req
+      );
     }
 
     if (err instanceof RateLimitBackendError || err instanceof EnvConfigurationError) {
@@ -549,7 +630,8 @@ export async function handleDownloadRequest(
         'SERVICE_UNAVAILABLE',
         'Download service is temporarily unavailable. Please try again shortly.',
         503,
-        rateHeaders
+        rateHeaders,
+        req
       );
     }
 
@@ -564,7 +646,8 @@ export async function handleDownloadRequest(
         'UPSTREAM_TIMEOUT',
         'Download stream was cancelled.',
         408,
-        rateHeaders
+        rateHeaders,
+        req
       );
     }
 
@@ -578,7 +661,8 @@ export async function handleDownloadRequest(
       'INTERNAL_ERROR',
       'An unexpected error occurred while streaming media.',
       500,
-      rateHeaders
+      rateHeaders,
+      req
     );
   }
 }

@@ -61,13 +61,13 @@ export const PlatformList: React.FC = () => {
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto space-y-3 mb-12 sm:mb-16">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#14161D] border border-[#1C1F29] text-xs font-semibold text-[#7775FF] uppercase tracking-wider">
-            Broad Media Compatibility
+            Source Compatibility
           </div>
           <h2 className="text-2xl sm:text-4xl font-extrabold text-[#F5F5F7] tracking-tight">
-            Supported Platforms & Sources
+            Supported Sources & Recognized Networks
           </h2>
           <p className="text-sm sm:text-base text-[#9295A5] leading-relaxed">
-            UniSave recognizes links from leading video networks, social platforms, audio services, and direct media files.
+            Direct permitted HTTP/HTTPS media links are active for inspection and streaming. Social platforms are recognized cleanly and marked restricted.
           </p>
         </div>
 
@@ -75,15 +75,31 @@ export const PlatformList: React.FC = () => {
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5 sm:gap-4">
           {SUPPORTED_PLATFORMS.map((plat) => {
             const icon = PlatformIcons[plat.id] || <Video className="w-5 h-5" />;
+            const isSupported = plat.availability === 'supported';
             return (
               <div
                 key={plat.id}
-                className="group p-4 sm:p-5 rounded-2xl bg-[#14161D] border border-[#1C1F29] hover:border-[#7775FF]/50 hover:bg-[#181A23] transition-all duration-200 flex flex-col justify-between relative overflow-hidden"
+                className={`group p-4 sm:p-5 rounded-2xl bg-[#14161D] border transition-all duration-200 flex flex-col justify-between relative overflow-hidden ${
+                  isSupported
+                    ? 'border-emerald-500/35 hover:border-emerald-400/60 hover:bg-[#181A23]'
+                    : 'border-[#1C1F29] hover:border-amber-500/35 hover:bg-[#181A23]'
+                }`}
               >
-                {/* Top icon and badge */}
+                {/* Top icon and availability badge */}
                 <div>
-                  <div className="w-10 h-10 rounded-xl bg-[#1C1F29] group-hover:bg-[#7775FF]/15 text-[#9295A5] group-hover:text-[#A78BFA] border border-white/5 group-hover:border-[#7775FF]/30 flex items-center justify-center transition-all duration-200 mb-3.5">
-                    {icon}
+                  <div className="flex items-start justify-between gap-2 mb-3.5">
+                    <div className="w-10 h-10 rounded-xl bg-[#1C1F29] group-hover:bg-[#7775FF]/15 text-[#9295A5] group-hover:text-[#A78BFA] border border-white/5 group-hover:border-[#7775FF]/30 flex items-center justify-center transition-all duration-200">
+                      {icon}
+                    </div>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide border ${
+                        isSupported
+                          ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25'
+                          : 'bg-amber-500/10 text-amber-300 border-amber-500/25'
+                      }`}
+                    >
+                      {isSupported ? 'Active' : 'Restricted'}
+                    </span>
                   </div>
                   <h3 className="font-semibold text-sm sm:text-base text-[#F5F5F7] group-hover:text-white transition-colors">
                     {plat.name}

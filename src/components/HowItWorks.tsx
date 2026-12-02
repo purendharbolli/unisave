@@ -9,7 +9,7 @@ export const HowItWorks: React.FC = () => {
       number: '01',
       title: 'Copy a media link',
       description:
-        'Find any video, reel, post, or track from your favorite platform or browser address bar, and copy the URL to your clipboard.',
+        'Copy a direct link to a permitted public video or audio file (MP4, WebM, MOV, MKV, MP3, M4A, OGG, WAV). Restricted social platforms are blocked.',
       icon: Copy,
       badge: 'Step 1',
     },
@@ -25,7 +25,7 @@ export const HowItWorks: React.FC = () => {
       number: '03',
       title: 'Choose an available format',
       description:
-        'Select from verified video streams (1080p, 720p, 480p) or extract clean high-bitrate audio (MP3 320k) with one click.',
+        'Review verified stream details and launch a streamed direct download using a short-lived one-time ticket.',
       icon: SlidersHorizontal,
       badge: 'Step 3',
     },

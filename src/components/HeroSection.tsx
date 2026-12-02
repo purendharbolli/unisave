@@ -47,7 +47,7 @@ export const HeroSection: React.FC = () => {
           </div>
           <div className="flex items-center gap-1.5">
             <ArrowDownToLine className="w-4 h-4 text-[#A78BFA]" />
-            <span>High-definition video & audio</span>
+            <span>Direct audio &amp; video streams</span>
           </div>
         </div>
       </div>

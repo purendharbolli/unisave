@@ -111,7 +111,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenPolicy }) => {
           <div className="hidden md:flex items-center gap-3">
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#14161D] border border-[#1C1F29] text-xs text-[#9295A5]">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Phase 1 Frontend</span>
+              <span>Direct Media Live</span>
             </div>
           </div>
 
@@ -178,7 +178,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenPolicy }) => {
           <div className="mt-6 pt-5 border-t border-[#1C1F29] flex items-center justify-between text-xs text-[#9295A5]">
             <span className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              Phase 1 Frontend Active
+              Direct Media Active
             </span>
             <span>v0.1.0</span>
           </div>

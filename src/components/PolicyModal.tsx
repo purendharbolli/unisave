@@ -137,7 +137,7 @@ export const PolicyModal: React.FC<PolicyModalProps> = ({ type, onClose }) => {
                 <strong className="text-[#F5F5F7]">1. Zero Data Collection:</strong> UniSave operates on a strict zero-knowledge architecture. We do not require account registration, email addresses, passwords, or personal credentials.
               </p>
               <p>
-                <strong className="text-[#F5F5F7]">2. No Link History or IP Logging:</strong> URLs submitted to UniSave are processed ephemerally in volatile memory solely to identify the requested media resource. We do not store queries, create user profiles, or log client IP addresses.
+                <strong className="text-[#F5F5F7]">2. No Link History or Persistent Profiling:</strong> Submitted URLs are inspected ephemerally without saving link history, user profiles, or raw client IP addresses in permanent storage. Short-lived hashed rate-limit and ticket bindings expire automatically.
               </p>
               <p>
                 <strong className="text-[#F5F5F7]">3. No Tracking Cookies or Third-Party Analytics:</strong> UniSave does not use advertising tracking beacons, marketing cookies, or third-party behavioral analytics trackers.
@@ -160,7 +160,7 @@ export const PolicyModal: React.FC<PolicyModalProps> = ({ type, onClose }) => {
                 <strong className="text-[#F5F5F7]">3. Platform Permissions:</strong> UniSave does not circumvent digital rights management (DRM) or authentication paywalls. Availability is strictly subject to public availability and platform API permissions.
               </p>
               <p>
-                <strong className="text-[#F5F5F7]">4. Phase 1 Implementation Notice:</strong> This version is Phase 1 (Frontend Implementation Only). No real download transactions or video transcodes are executed until Phase 2 integration.
+                <strong className="text-[#F5F5F7]">4. Supported Scope Notice:</strong> UniSave currently inspects and streams permitted public direct media links only (up to 100 MB). Restricted third-party social platforms are recognized honestly and blocked from public downloading.
               </p>
             </>
           )}

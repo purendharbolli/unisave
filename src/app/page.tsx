@@ -20,7 +20,7 @@ export default function HomePage() {
 
       {/* Main Content Area */}
       <main className="flex-1">
-        {/* Hero with URL Input and Simulated Demo Preview */}
+        {/* Hero with URL Input and Direct Media Preview */}
         <HeroSection />
 
         {/* Platform recognition */}

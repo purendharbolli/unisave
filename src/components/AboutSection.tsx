@@ -44,41 +44,41 @@ export const AboutSection: React.FC = () => {
               <div className="flex items-center justify-between pb-4 border-b border-[#1C1F29]">
                 <div className="flex items-center gap-2 text-sm font-bold text-[#F5F5F7]">
                   <Cpu className="w-4 h-4 text-[#7775FF]" />
-                  <span>Roadmap Status</span>
+                  <span>Integration Status</span>
                 </div>
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  Phase 1 Done
+                  Direct Media Live
                 </span>
               </div>
 
               <div className="space-y-3.5">
                 <div className="p-3.5 rounded-xl bg-[#0B0C10] border border-emerald-500/30">
                   <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="font-bold text-white">Phase 1: Frontend Implementation</span>
-                    <span className="text-emerald-400 font-mono text-[11px]">Current</span>
+                    <span className="font-bold text-white">Direct Media Inspection & Streaming</span>
+                    <span className="text-emerald-400 font-mono text-[11px]">Active</span>
                   </div>
                   <p className="text-xs text-[#9295A5]">
-                    Premium dark SaaS UI, responsive layout, clipboard integration, URL validation, and simulated demo mode.
+                    Live header inspection, one-time 120s download tickets, and streamed downloads up to 100 MB with no permanent storage.
                   </p>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-[#0B0C10] border border-[#1C1F29]">
                   <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="font-semibold text-[#F5F5F7]">Phase 2: Extraction Engine</span>
-                    <span className="text-[#9295A5] font-mono text-[11px]">Upcoming</span>
+                    <span className="font-semibold text-[#F5F5F7]">Security & Transport Hardening</span>
+                    <span className="text-emerald-400 font-mono text-[11px]">Enforced</span>
                   </div>
                   <p className="text-xs text-[#9295A5]">
-                    High-throughput media extraction pipelines, direct stream resolution, and audio-video multiplexing.
+                    SSRF-protected DNS pinning, distributed Redis rate limiting, stream concurrency leases, and magic-byte validation.
                   </p>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-[#0B0C10] border border-[#1C1F29]">
                   <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="font-semibold text-[#F5F5F7]">Phase 3: Production Hardening</span>
-                    <span className="text-[#9295A5] font-mono text-[11px]">Planned</span>
+                    <span className="font-semibold text-[#F5F5F7]">Third-Party Social Platforms</span>
+                    <span className="text-amber-300 font-mono text-[11px]">Restricted</span>
                   </div>
                   <p className="text-xs text-[#9295A5]">
-                    Global edge caching, rate limits, format conversions, and advanced stream options.
+                    Social media links are recognized honestly and kept restricted unless permitted via official authorized APIs.
                   </p>
                 </div>
               </div>

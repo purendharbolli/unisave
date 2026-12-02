@@ -29,9 +29,9 @@ export const Features: React.FC = () => {
     {
       title: 'Audio and video options',
       description:
-        'Switch seamlessly between full resolution video formats (1080p, 720p) and clean extracted audio tracks (MP3 up to 320k).',
+        'Inspect verified direct video and audio streams (MP4, WebM, MOV, MKV, MP3, M4A, OGG, WAV) with accurate file metadata.',
       icon: Layers,
-      tag: 'Dual Formats',
+      tag: 'Direct Streams',
     },
     {
       title: 'Mobile-friendly',
